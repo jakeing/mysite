@@ -1,0 +1,210 @@
+<!doctype html>
+<html>
+<head>
+  <title>Edit Time Entry - ID {{ entry.id }}</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+  <style>
+    .lunch-section {
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 0.25rem;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    .hours-display {
+      background-color: #e9f7fe;
+      border-radius: 0.25rem;
+      padding: 0.75rem;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+<div class="container mt-5">
+  <h1>Edit Time Entry - ID {{ entry.id }}</h1>
+  
+  <form method="POST" id="edit-form">
+    <div class="form-group">
+      <label>Electrician:</label>
+      <input type="text" name="electrician" class="form-control" value="{{ entry.electrician }}" required>
+    </div>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Date:</label>
+          <input type="date" name="work_date" class="form-control time-input" value="{{ entry.work_date.strftime('%Y-%m-%d') }}" required>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Description:</label>
+          <textarea name="description" class="form-control" rows="2">{{ entry.description }}</textarea>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Time In:</label>
+          <input type="time" name="time_in" class="form-control time-input" value="{{ entry.time_in.strftime('%H:%M') }}" required>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Time Out:</label>
+          <input type="time" name="time_out" class="form-control time-input" value="{{ entry.time_out.strftime('%H:%M') }}" required>
+        </div>
+      </div>
+    </div>
+    
+    <!-- LUNCH BREAK SECTION -->
+    <div class="lunch-section">
+      <h5><i class="fas fa-utensils mr-2 text-warning"></i>Lunch Break</h5>
+      <div class="row align-items-center">
+        <div class="col-md-4">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" 
+                   id="has_lunch" 
+                   name="has_lunch"
+                   {% if entry.has_lunch %}checked{% endif %}>
+            <label class="form-check-label font-weight-medium" for="has_lunch">
+              Did you have lunch during this time?
+            </label>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group mb-0">
+            <label for="lunch_duration" class="small">Lunch Duration:</label>
+            <select name="lunch_duration" id="lunch_duration" 
+                    class="form-control form-control-sm"
+                    {% if not entry.has_lunch %}disabled{% endif %}>
+              <option value="0.25" {% if entry.lunch_duration == 0.25 %}selected{% endif %}>15 minutes</option>
+              <option value="0.5" {% if entry.lunch_duration == 0.5 or not entry.lunch_duration %}selected{% endif %}>30 minutes</option>
+              <option value="0.75" {% if entry.lunch_duration == 0.75 %}selected{% endif %}>45 minutes</option>
+              <option value="1.0" {% if entry.lunch_duration == 1.0 %}selected{% endif %}>60 minutes</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="lunch-info text-center" id="lunch-info" style="{% if not entry.has_lunch %}display: none;{% endif %}">
+            <small class="text-success font-weight-bold">
+              <i class="fas fa-minus-circle mr-1"></i>
+              <span class="deduction-text">
+                {{ (entry.lunch_duration * 60) | round if entry.has_lunch else 30 }} min deducted
+              </span>
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- HOURS DISPLAY -->
+    <div class="hours-display" id="hours-display">
+      <div class="row">
+        <div class="col-md-6">
+          <i class="fas fa-clock mr-1"></i> 
+          <strong>Total Time: <span class="total-hours">{{ entry.hours_worked | round(2) }}</span> hrs</strong>
+        </div>
+        <div class="col-md-6">
+          <i class="fas fa-calculator mr-1"></i> 
+          <strong class="billable-label {% if entry.has_lunch %}text-success{% endif %}">
+            Billable Time: <span class="billable-hours">{{ entry.net_hours_worked | round(2) }}</span> hrs
+          </strong>
+        </div>
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <button type="submit" class="btn btn-success">
+        <i class="fas fa-save mr-1"></i> Save Changes
+      </button>
+      <a href="{{ url_for('work_order_detail', work_order_id=entry.work_order_id) }}" class="btn btn-secondary">
+        <i class="fas fa-times mr-1"></i> Cancel
+      </a>
+    </div>
+  </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+  // Handle lunch checkbox changes
+  $('#has_lunch').on('change', function() {
+    var isChecked = $(this).is(':checked');
+    var durationSelect = $('#lunch_duration');
+    var lunchInfo = $('#lunch-info');
+    
+    if (isChecked) {
+      durationSelect.prop('disabled', false);
+      lunchInfo.show();
+      updateLunchDeductionDisplay();
+    } else {
+      durationSelect.prop('disabled', true);
+      lunchInfo.hide();
+    }
+    
+    calculateHours();
+  });
+  
+  // Handle lunch duration changes
+  $('#lunch_duration').on('change', function() {
+    updateLunchDeductionDisplay();
+    calculateHours();
+  });
+  
+  // Handle time changes
+  $('.time-input').on('change', function() {
+    calculateHours();
+  });
+  
+  // Function to update lunch deduction display
+  function updateLunchDeductionDisplay() {
+    var duration = parseFloat($('#lunch_duration').val());
+    var minutes = Math.round(duration * 60);
+    $('.deduction-text').text(minutes + ' min deducted');
+  }
+  
+  // Function to calculate hours
+  function calculateHours() {
+    var timeIn = $('input[name="time_in"]').val();
+    var timeOut = $('input[name="time_out"]').val();
+    var hasLunch = $('#has_lunch').is(':checked');
+    var lunchDuration = parseFloat($('#lunch_duration').val()) || 0.5;
+    
+    if (timeIn && timeOut) {
+      // Calculate total hours
+      var today = new Date().toISOString().split('T')[0];
+      var timeInDate = new Date(today + 'T' + timeIn + ':00');
+      var timeOutDate = new Date(today + 'T' + timeOut + ':00');
+      
+      if (timeOutDate < timeInDate) {
+        timeOutDate.setDate(timeOutDate.getDate() + 1);
+      }
+      
+      var diffMs = timeOutDate - timeInDate;
+      var totalHours = diffMs / (1000 * 60 * 60);
+      var billableHours = hasLunch ? Math.max(0, totalHours - lunchDuration) : totalHours;
+      
+      // Update display
+      $('.total-hours').text(totalHours.toFixed(2));
+      $('.billable-hours').text(billableHours.toFixed(2));
+      
+      // Highlight billable hours if different
+      var billableLabel = $('.billable-label');
+      if (hasLunch && billableHours < totalHours) {
+        billableLabel.addClass('text-success');
+      } else {
+        billableLabel.removeClass('text-success');
+      }
+    }
+  }
+  
+  // Initial calculation
+  calculateHours();
+});
+</script>
+</body>
+</html>

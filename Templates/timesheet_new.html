@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Weekly Timesheet Entry - SATT Dashboard</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+  <style>
+    /* Navbar */
+    .navbar-brand img { height: 40px; }
+    .navbar { 
+      background-color: #000000 !important;
+      border-bottom: 1px solid #333333;
+    }
+
+    .navbar-light .navbar-brand,
+    .navbar-light .navbar-nav .nav-link {
+      color: #ffffff !important;
+    }
+
+    .navbar-light .navbar-nav .nav-link:hover {
+      color: #66b3ff !important;
+    }
+
+    .navbar-light .navbar-toggler {
+      border-color: #333333;
+    }
+
+    .navbar-light .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.75%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+
+    .dropdown-menu { 
+      border-radius: .35rem;
+      background-color: #1a1a1a;
+      border: 1px solid #333333;
+    }
+
+    .dropdown-item {
+      color: #ffffff;
+    }
+
+    .dropdown-item:hover {
+      background-color: #333333;
+      color: #66b3ff;
+    }
+
+    .navbar .form-control {
+      background-color: #2a2a2a;
+      border-color: #444444;
+      color: #ffffff;
+    }
+
+    .navbar .form-control:focus {
+      background-color: #333333;
+      border-color: #007bff;
+      color: #ffffff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .navbar .form-control::placeholder {
+      color: #aaaaaa;
+    }
+
+    .navbar .btn-outline-primary {
+      color: #66b3ff;
+      border-color: #66b3ff;
+    }
+
+    .navbar .btn-outline-primary:hover {
+      background-color: #66b3ff;
+      border-color: #66b3ff;
+      color: #000000;
+    }
+
+    /* Container and basic styling */
+    .container-fluid { max-width: 100%; padding: 0 0.5rem; }
+    
+    .card {
+      border-radius: .35rem;
+      box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+      margin-bottom: 1.5rem;
+    }
+    
+    .card-header {
+      background-color: #f8f9fa;
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    }
+
+    /* Timesheet Controls */
+    .timesheet-controls {
+      background-color: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 0.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid #dee2e6;
+    }
+
+    .control-group {
+      margin-bottom: 1rem;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    /* JW checkbox styling */
+    .employee-name label {
+      margin-bottom: 0;
+      color: #666;
+    }
+
+    .employee-name input[type="checkbox"]:checked + span::after {
+      content: " ✓";
+      color: #28a745;
+      font-weight: bold;
+    }
+
+    /* Excel-Style Table */
+    .timesheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background-color: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      border: 2px solid #2c3e50;
+      font-family: 'Arial', sans-serif;
+    }
+
+    .timesheet-table th {
+      background-color: #2c3e50;
+      color: white;
+      padding: 8px 4px;
+      text-align: center;
+      font-weight: bold;
+      border: 1px solid #34495e;
+      font-size: 0.85rem;
+      vertical-align: middle;
+    }
+
+    .timesheet-table .main-header {
+      background-color: #1a252f;
+      font-size: 0.9rem;
+    }
+
+    .timesheet-table .sub-header {
+      background-color: #2c3e50;
+      font-size: 0.75rem;
+      padding: 4px 2px;
+    }
+
+    .timesheet-table td {
+      border: 1px solid #bdc3c7;
+      padding: 2px;
+      vertical-align: middle;
+      background-color: white;
+      text-align: center;
+    }
+
+    .timesheet-table tr:nth-child(even) td {
+      background-color: #f8f9fa;
+    }
+
+    /* Employee name column */
+    .employee-name {
+      font-weight: bold;
+      padding: 8px;
+      background-color: #ecf0f1 !important;
+      border-right: 2px solid #2c3e50;
+      text-align: left;
+      min-width: 150px;
+      position: sticky;
+      left: 0;
+      z-index: 5;
+    }
+
+    .timesheet-table tr:nth-child(even) .employee-name {
+      background-color: #e8eaed !important;
+    }
+
+    /* Weekend columns */
+    .weekend-column {
+      background-color: #313a41e7 !important;
+    }
+
+    .timesheet-table tr:nth-child(even) .weekend-column {
+      background-color: #313a41e7 !important;
+    }
+
+    /* Hour input styling */
+    .hour-input {
+      width: 45px;
+      padding: 2px 4px;
+      border: 1px solid #ced4da;
+      border-radius: 2px;
+      text-align: center;
+      font-size: 0.8rem;
+      background-color: white;
+    }
+
+    .hour-input:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.25);
+      outline: none;
+    }
+
+    .rt-input {
+      background-color: #e8f5e8;
+    }
+
+    .ot-input {
+      background-color: #fff3cd;
+    }
+
+    .dt-input {
+      background-color: #f8d7da;
+    }
+
+    /* Day columns */
+    .day-column {
+      min-width: 140px;
+    }
+
+    .day-column.weekend {
+      background-color: #fff3e0;
+    }
+
+    /* Total columns */
+    .total-column {
+      background-color: #d4edda !important;
+      font-weight: bold;
+    }
+
+    /* Select2 customization */
+    .select2-container--default .select2-selection--single {
+      height: calc(1.5em + 0.75rem + 2px);
+      padding: 0.375rem 0.75rem;
+      border: 1px solid #ced4da;
+      border-radius: 0.25rem;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+      line-height: calc(1.5em + 0.75rem);
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+      height: calc(1.5em + 0.75rem + 2px);
+    }
+
+    /* Week navigation */
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 1rem;
+    }
+
+    .week-display {
+      margin: 0 1rem;
+      font-weight: 600;
+      min-width: 250px;
+      text-align: center;
+    }
+
+    .btn-week-nav {
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    /* Instructions */
+    .instructions {
+      background-color: #e7f3ff;
+      border-left: 4px solid #2196F3;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 0 0.25rem 0.25rem 0;
+    }
+
+    .instructions h6 {
+      color: #1976D2;
+      margin-bottom: 0.5rem;
+    }
+
+    .instructions ul {
+      margin-bottom: 0;
+      padding-left: 1.5rem;
+    }
+
+    .instructions li {
+      margin-bottom: 0.25rem;
+    }
+
+    /* Total row styling */
+    .total-row {
+      background-color: #28a745 !important;
+      color: white;
+      font-weight: bold;
+    }
+
+    .total-row td {
+      background-color: #28a745 !important;
+      color: white;
+      border: 1px solid #1e7e34;
+      font-weight: bold;
+    }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      .timesheet-table {
+        font-size: 0.75rem;
+      }
+      
+      .hour-input {
+        width: 40px;
+        font-size: 0.7rem;
+      }
+      
+      .day-column {
+        min-width: 120px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .container-fluid {
+        padding: 0 0.25rem;
+      }
+      
+      .timesheet-controls {
+        padding: 1rem;
+      }
+      
+      .timesheet-table {
+        font-size: 0.7rem;
+      }
+      
+      .hour-input {
+        width: 35px;
+      }
+      
+      .day-column {
+        min-width: 100px;
+      }
+    }
+
+    /* Loading state */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(0,0,0,0.3);
+      border-radius: 50%;
+      border-top-color: #007bff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top py-2">
+    <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+      <img src="{{ url_for('static', filename='SATT logo.png') }}" alt="SATT Logo" class="mr-2">
+      <span class="h5 mb-0 d-none d-sm-inline">SATT Dashboard</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mr-auto">
+        <!-- Work Orders -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="woDropdown" role="button" data-toggle="dropdown">Work Orders</a>
+          <div class="dropdown-menu" aria-labelledby="woDropdown">
+            <a class="dropdown-item" href="{{ url_for('index') }}">Open</a>
+            <a class="dropdown-item" href="{{ url_for('completed_work_orders') }}">Completed</a>
+            <a class="dropdown-item" href="{{ url_for('closed_work_orders') }}">Closed</a>
+            <a class="dropdown-item" href="{{ url_for('projects_work_orders')}}">Projects</a>
+          </div>
+        </li>
+        <!-- Projects -->
+         {% if session.get('user_id') and (User.query.get(session.get('user_id')).role.lower() == 'admin' or User.query.get(session.get('user_id')).username.lower() == 'admin') %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="projectsDropdown" role="button" data-toggle="dropdown">Projects</a>
+          <div class="dropdown-menu" aria-labelledby="projectsDropdown">
+            <a class="dropdown-item" href="{{ url_for('projects') }}">All Projects</a>
+            <a class="dropdown-item" href="{{ url_for('new_project') }}">New Project</a>
+          </div>
+        </li>
+        {% endif %}
+        <!-- Timesheets -->
+        <li class="nav-item dropdown active">
+          <a class="nav-link dropdown-toggle" href="#" id="tsDropdown" role="button" data-toggle="dropdown">Timesheets</a>
+          <div class="dropdown-menu" aria-labelledby="tsDropdown">
+            <a class="dropdown-item active" href="{{ url_for('new_timesheet') }}">New Entry</a>
+            <a class="dropdown-item" href="{{ url_for('select_weekly_timesheet') }}">Select Weekly</a>
+            <a class="dropdown-item" href="/workorder/reassign_entries">Reassign Entries</a>
+          </div>
+        </li>
+        <!-- Actions -->
+         {% if session.get('user_id') and (User.query.get(session.get('user_id')).role.lower() == 'admin' or User.query.get(session.get('user_id')).username.lower() == 'admin') %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="actionsDropdown" role="button" data-toggle="dropdown">Actions</a>
+          <div class="dropdown-menu" aria-labelledby="actionsDropdown">
+            <a class="dropdown-item" href="{{ url_for('new_work_order') }}">Create WO</a>
+            <a class="dropdown-item" href="{{ url_for('import_excel') }}">Import Excel</a>
+            <a class="dropdown-item" href="{{ url_for('export_excel') }}">Export Excel</a>
+          </div>
+        </li>
+      {% endif %}
+        <!-- Admin -->
+        {% if session.get('user_id') and (User.query.get(session.get('user_id')).role.lower() == 'admin' or User.query.get(session.get('user_id')).username.lower() == 'admin') %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-toggle="dropdown">Admin</a>
+          <div class="dropdown-menu" aria-labelledby="adminDropdown">
+            <a class="dropdown-item" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a class="dropdown-item" href="{{ url_for('admin_users') }}">User Mgmt</a>
+            <a class="dropdown-item" href="{{ url_for('admin_import_time_entries') }}">Import Time</a>
+            <a class="dropdown-item" href="{{ url_for('admin_email_settings') }}">Notifications</a>
+            <a class="dropdown-item" href="{{ url_for('admin_edit_rate') }}">Roles & Rates</a>
+            <a class="dropdown-item" href="{{ url_for('accounting') }}">Accounting</a>
+          </div>
+        </li>
+        {% endif %}
+      </ul>
+      <!-- Search inputs -->
+      <div class="d-flex flex-column flex-md-row">
+        <form class="form-inline my-2 my-lg-0" action="{{ url_for('search') }}" method="get">
+          <input type="hidden" name="status" value="all">
+          <div class="input-group input-group-sm">
+            <input class="form-control form-control-sm" name="query" type="search" placeholder="Search All WOs" aria-label="Search All">
+            <div class="input-group-append">
+              <button class="btn btn-outline-primary btn-sm" type="submit">Search</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <ul class="navbar-nav ml-md-3 mt-2 mt-md-0">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="h2 mb-0">
+        <i class="fas fa-table mr-2"></i> Weekly Timesheet Entry
+      </h1>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions">
+      <h6><i class="fas fa-info-circle mr-1"></i> How to Use</h6>
+      <ul class="mb-0">
+        <li><strong>RT (Regular Time):</strong> Standard hours - first 8 hours at regular rate</li>
+        <li><strong>OT (Overtime):</strong> Hours 8.1-12 at time and a half (1.5x rate)</li>
+        <li><strong>DT (Double Time):</strong> Hours 12+ at double rate (2x rate)</li>
+        <li><strong>Enter hours as decimals:</strong> 8.5 = 8 hours 30 minutes, 4.25 = 4 hours 15 minutes</li>
+      </ul>
+    </div>
+
+    <form method="POST" id="timesheet-form">
+      <!-- Controls Section -->
+      <div class="timesheet-controls">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="control-group">
+              <label for="work_order_select"><strong><i class="fas fa-clipboard-list mr-1"></i> Work Order:</strong></label>
+              <select name="work_order_id" id="work_order_select" class="form-control select2" required>
+                <option value="">-- Select Work Order --</option>
+                {% for wo in work_orders %}
+                  {% if wo.status not in ['Closed', 'Complete'] %}
+                    <option value="{{ wo.id }}">
+                      {{ wo.purchase_order }} - {{ wo.satt_job_number }} - {{ wo.description }}
+                    </option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="control-group">
+              <label><strong><i class="fas fa-calendar-week mr-1"></i> Week:</strong></label>
+              <div class="week-nav">
+                <button type="button" class="btn btn-outline-secondary btn-week-nav" id="prev-week">
+                  <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="week-display" id="week-display">
+                  <span id="week-text">Select a week</span>
+                  <input type="hidden" name="year" id="year-input" value="">
+                  <input type="hidden" name="week" id="week-input" value="">
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-week-nav" id="next-week">
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="row mt-3">
+          <div class="col-12">
+            <button type="button" class="btn btn-info" id="load-week-btn">
+              <i class="fas fa-sync-alt mr-1"></i> Load Week Data
+            </button>
+            <button type="button" class="btn btn-secondary ml-2" id="current-week-btn">
+              <i class="fas fa-calendar-day mr-1"></i> Current Week
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Excel-Style Timesheet Table -->
+      <div class="table-responsive">
+        <table class="timesheet-table" id="timesheet-table" style="display: none;">
+          <thead>
+          <!-- Main day headers -->
+          <tr>
+            <th rowspan="3" class="main-header">Employee</th>
+            <th colspan="3" class="main-header weekend-column">Sunday<br><span id="sunday-date" style="font-size: 0.7em;"></span></th>
+            <th colspan="3" class="main-header">Monday<br><span id="monday-date" style="font-size: 0.7em;"></span></th>
+            <th colspan="3" class="main-header">Tuesday<br><span id="tuesday-date" style="font-size: 0.7em;"></span></th>
+            <th colspan="3" class="main-header">Wednesday<br><span id="wednesday-date" style="font-size: 0.7em;"></span></th>
+            <th colspan="3" class="main-header">Thursday<br><span id="thursday-date" style="font-size: 0.7em;"></span></th>
+            <th colspan="3" class="main-header">Friday<br><span id="friday-date" style="font-size: 0.7em;"></span></th>
+            <th colspan="3" class="main-header weekend-column">Saturday<br><span id="saturday-date" style="font-size: 0.7em;"></span></th>
+            <th rowspan="3" class="main-header total-column">Total<br>Hours</th>
+          </tr>
+          <!-- Start time row -->
+          <tr>
+            <th class="sub-header weekend-column">
+              <input type="time" class="form-control start-time-input" id="start-time-6" style="width: 120px; font-size: 1rem;">
+            </th>
+            <th colspan="2" class="sub-header weekend-column" style="font-size: 0.7em;">Start Time</th>
+            <th class="sub-header">
+              <input type="time" class="form-control start-time-input" id="start-time-0" style="width: 120px; font-size: 1rem;">
+            </th>
+            <th colspan="2" class="sub-header" style="font-size: 0.7em;">Start Time</th>
+            <th class="sub-header">
+              <input type="time" class="form-control start-time-input" id="start-time-1" style="width: 120px; font-size: 1rem;">
+            </th>
+            <th colspan="2" class="sub-header" style="font-size: 0.7em;">Start Time</th>
+            <th class="sub-header">
+              <input type="time" class="form-control start-time-input" id="start-time-2" style="width: 120px; font-size: 1rem;">
+            </th>
+            <th colspan="2" class="sub-header" style="font-size: 0.7em;">Start Time</th>
+            <th class="sub-header">
+              <input type="time" class="form-control start-time-input" id="start-time-3" style="width: 120px; font-size: 1rem;">
+            </th>
+            <th colspan="2" class="sub-header" style="font-size: 0.7em;">Start Time</th>
+            <th class="sub-header">
+              <input type="time" class="form-control start-time-input" id="start-time-4" style="width: 120px; font-size: 1rem;">
+            </th>
+            <th colspan="2" class="sub-header" style="font-size: 0.7em;">Start Time</th>
+            <th class="sub-header weekend-column">
+              <input type="time" class="form-control start-time-input" id="start-time-5" style="width: 120px; font-size: 1rem;">
+            </th>
+            <th colspan="2" class="sub-header weekend-column" style="font-size: 0.7em;">Start Time</th>
+          </tr>
+          <!-- RT/OT/DT sub-headers -->
+          <tr>
+            <th class="sub-header weekend-column">RT</th><th class="sub-header weekend-column">OT</th><th class="sub-header weekend-column">DT</th>
+            <th class="sub-header">RT</th><th class="sub-header">OT</th><th class="sub-header">DT</th>
+            <th class="sub-header">RT</th><th class="sub-header">OT</th><th class="sub-header">DT</th>
+            <th class="sub-header">RT</th><th class="sub-header">OT</th><th class="sub-header">DT</th>
+            <th class="sub-header">RT</th><th class="sub-header">OT</th><th class="sub-header">DT</th>
+            <th class="sub-header">RT</th><th class="sub-header">OT</th><th class="sub-header">DT</th>
+            <th class="sub-header weekend-column">RT</th><th class="sub-header weekend-column">OT</th><th class="sub-header weekend-column">DT</th>
+          </tr>
+          </thead>
+          <tbody id="timesheet-body">
+            <!-- Rows will be populated by JavaScript -->
+          </tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>TOTALS</td>
+              <!-- Sunday totals -->
+              <td class="weekend-column"><span class="day-total" data-day="6" data-type="rt">0.0</span></td>
+              <td class="weekend-column"><span class="day-total" data-day="6" data-type="ot">0.0</span></td>
+              <td class="weekend-column"><span class="day-total" data-day="6" data-type="dt">0.0</span></td>
+              <!-- Monday totals -->
+              <td><span class="day-total" data-day="0" data-type="rt">0.0</span></td>
+              <td><span class="day-total" data-day="0" data-type="ot">0.0</span></td>
+              <td><span class="day-total" data-day="0" data-type="dt">0.0</span></td>
+              <!-- Tuesday totals -->
+              <td><span class="day-total" data-day="1" data-type="rt">0.0</span></td>
+              <td><span class="day-total" data-day="1" data-type="ot">0.0</span></td>
+              <td><span class="day-total" data-day="1" data-type="dt">0.0</span></td>
+              <!-- Wednesday totals -->
+              <td><span class="day-total" data-day="2" data-type="rt">0.0</span></td>
+              <td><span class="day-total" data-day="2" data-type="ot">0.0</span></td>
+              <td><span class="day-total" data-day="2" data-type="dt">0.0</span></td>
+              <!-- Thursday totals -->
+              <td><span class="day-total" data-day="3" data-type="rt">0.0</span></td>
+              <td><span class="day-total" data-day="3" data-type="ot">0.0</span></td>
+              <td><span class="day-total" data-day="3" data-type="dt">0.0</span></td>
+              <!-- Friday totals -->
+              <td><span class="day-total" data-day="4" data-type="rt">0.0</span></td>
+              <td><span class="day-total" data-day="4" data-type="ot">0.0</span></td>
+              <td><span class="day-total" data-day="4" data-type="dt">0.0</span></td>
+              <!-- Saturday totals -->
+              <td class="weekend-column"><span class="day-total" data-day="5" data-type="rt">0.0</span></td>
+              <td class="weekend-column"><span class="day-total" data-day="5" data-type="ot">0.0</span></td>
+              <td class="weekend-column"><span class="day-total" data-day="5" data-type="dt">0.0</span></td>
+              <!-- Grand total -->
+              <td class="total-column"><span id="grand-total">0.0</span></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="mt-4 mb-5 text-center" id="submit-section" style="display: none;">
+        <button type="submit" class="btn btn-success btn-lg mr-3">
+          <i class="fas fa-save mr-2"></i> Submit Timesheet
+        </button>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">
+          <i class="fas fa-times mr-2"></i> Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- JavaScript Libraries -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  
+  <!-- User data for JavaScript -->
+  <script>
+    // Pass users data to JavaScript
+    window.usersData = {{ users|tojson if users else [] }};
+  </script>
+
+  <script>
+    $(document).ready(function() {
+      let currentYear = new Date().getFullYear();
+      let currentWeek = getCorrectWeekNumber(new Date());
+      let weekDates = {};
+      
+      // Initialize Select2
+      $('.select2').select2({
+        placeholder: 'Select a work order',
+        width: '100%'
+      });
+      
+      // Set current week
+      updateWeekDisplay(currentYear, currentWeek);
+      
+      // Debug: Log the current week calculation
+      console.log('Current date:', new Date());
+      console.log('Calculated week:', currentWeek, 'Year:', currentYear);
+      let debugWeekDates = getWeekDates(currentYear, currentWeek);
+      if (debugWeekDates) {
+        console.log('Week dates:', debugWeekDates.sunday.toDateString(), 'to', debugWeekDates.saturday.toDateString());
+      }
+      
+      // Week navigation
+      $('#prev-week').click(function() {
+        currentWeek--;
+        if (currentWeek < 1) {
+          currentWeek = 52;
+          currentYear--;
+        }
+        updateWeekDisplay(currentYear, currentWeek);
+      });
+      
+      $('#next-week').click(function() {
+        currentWeek++;
+        if (currentWeek > 52) {
+          currentWeek = 1;
+          currentYear++;
+        }
+        updateWeekDisplay(currentYear, currentWeek);
+      });
+      
+      $('#current-week-btn').click(function() {
+        let now = new Date();
+        currentYear = now.getFullYear();
+        currentWeek = getCorrectWeekNumber(now);
+        updateWeekDisplay(currentYear, currentWeek);
+      });
+      
+      // Load week data
+      $('#load-week-btn').click(function() {
+        if (!$('#work_order_select').val()) {
+          alert('Please select a work order first');
+          return;
+        }
+        loadWeekData();
+      });
+      
+      // Form submission
+      $('#timesheet-form').submit(function(e) {
+        if (!validateForm()) {
+          e.preventDefault();
+          return false;
+        }
+        
+        // Show loading state
+        $(this).find('button[type="submit"]').prop('disabled', true)
+          .html('<span class="spinner"></span> Submitting...');
+      });
+      
+      function getCorrectWeekNumber(date) {
+        // More robust approach: try each week number to find which one contains this date
+        let year = date.getFullYear();
+        
+        // Search weeks 1-53 to find which contains our date
+        for (let week = 1; week <= 53; week++) {
+          let weekDates = getWeekDatesFromISO(year, week);
+          if (weekDates) {
+            // Check if our date falls within this week (Sunday to Saturday)
+            if (date >= weekDates.sunday && date <= weekDates.saturday) {
+              return week;
+            }
+          }
+        }
+        
+        // Fallback to ISO week calculation if not found
+        let target = new Date(date.getTime());
+        target.setHours(0, 0, 0, 0);
+        
+        // Thursday of current week  
+        let thursday = new Date(target);
+        thursday.setDate(target.getDate() + (4 - target.getDay() + 7) % 7);
+        
+        // January 4 is always in week 1
+        let jan4 = new Date(thursday.getFullYear(), 0, 4);
+        
+        return Math.floor((thursday - jan4) / (7 * 24 * 60 * 60 * 1000)) + 1;
+      }
+      
+      function getWeekDatesFromISO(year, week) {
+        // JavaScript equivalent of Python's datetime.fromisocalendar(year, week, 1) - timedelta(days=1)
+        
+        // Get January 4th (always in week 1)
+        let jan4 = new Date(year, 0, 4);
+        
+        // Find Monday of week 1
+        let startOfWeek1 = new Date(jan4);
+        let dayOfWeek = jan4.getDay() || 7; // Make Sunday = 7
+        startOfWeek1.setDate(jan4.getDate() - dayOfWeek + 1);
+        
+        // Get Monday of the target week
+        let mondayOfTargetWeek = new Date(startOfWeek1);
+        mondayOfTargetWeek.setDate(startOfWeek1.getDate() + (week - 1) * 7);
+        
+        // Get Sunday (start of our week) by subtracting 1 day from Monday
+        let sunday = new Date(mondayOfTargetWeek);
+        sunday.setDate(mondayOfTargetWeek.getDate() - 1);
+        
+        // Build all days of the week starting from Sunday
+        return {
+          sunday: new Date(sunday),
+          monday: new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 1),
+          tuesday: new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 2),
+          wednesday: new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 3),
+          thursday: new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 4),
+          friday: new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 5),
+          saturday: new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 6)
+        };
+      }
+      
+      
+      function updateWeekDisplay(year, week) {
+        $('#year-input').val(year);
+        $('#week-input').val(week);
+        
+        let dates = getWeekDates(year, week);
+        weekDates = dates;
+        
+        $('#week-text').html(`
+          <div><strong>Week ${week}, ${year}</strong></div>
+          <div style="font-size: 0.85em; color: #666;">
+            ${dates.sunday.toLocaleDateString('en-US', {month: 'short', day: 'numeric'})} - ${dates.saturday.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})}
+          </div>
+        `);
+        
+        // Update day headers
+        $('#monday-date').text(dates.monday.toLocaleDateString('en-US', {month: 'numeric', day: 'numeric'}));
+        $('#tuesday-date').text(dates.tuesday.toLocaleDateString('en-US', {month: 'numeric', day: 'numeric'}));
+        $('#wednesday-date').text(dates.wednesday.toLocaleDateString('en-US', {month: 'numeric', day: 'numeric'}));
+        $('#thursday-date').text(dates.thursday.toLocaleDateString('en-US', {month: 'numeric', day: 'numeric'}));
+        $('#friday-date').text(dates.friday.toLocaleDateString('en-US', {month: 'numeric', day: 'numeric'}));
+        $('#saturday-date').text(dates.saturday.toLocaleDateString('en-US', {month: 'numeric', day: 'numeric'}));
+        $('#sunday-date').text(dates.sunday.toLocaleDateString('en-US', {month: 'numeric', day: 'numeric'}));
+        
+        // **NEW**: Update the hidden date inputs if timesheet table is already loaded
+        if ($('#timesheet-table').is(':visible')) {
+          updateHiddenDateInputs();
+        }
+      }
+      
+      function updateHiddenDateInputs() {
+        // Update all hidden date inputs for each day
+        for (let day = 0; day < 7; day++) {
+          let dateValue = getDateForDay(day);
+          $(`input[name*="_day_${day}_work_date"]`).val(dateValue);
+        }
+        
+        console.log('Updated hidden date inputs for current week'); // Debug log
+      }
+
+      function loadWeekData() {
+        $('#timesheet-table').show();
+        $('#submit-section').show();
+        
+        // Clear existing rows
+        $('#timesheet-body').empty();
+        
+        // Create rows for each user
+        window.usersData.forEach(function(user, index) {
+          let row = createUserRow(user, index);
+          $('#timesheet-body').append(row);
+        });
+        
+        // Setup event handlers for inputs
+        setupInputHandlers();
+        
+        // Calculate initial totals
+        calculateTotals();
+      }
+      
+      function createUserRow(user, userIndex) {
+        let fullName = user.full_name || user.username;
+        let row = `
+          <tr data-user-id="${user.id}" data-user-index="${userIndex}">
+          <td class="employee-name">
+            ${fullName}
+            <div style="margin-top: 4px;">
+              <label style="font-size: 0.8em; font-weight: normal; cursor: pointer;">
+                <input type="checkbox" name="user_${userIndex}_jw_upgrade" 
+                      class="mr-1" style="transform: scale(0.9);"> JW?
+              </label>
+            </div>
+            <input type="hidden" name="user_${userIndex}_id" value="${user.id}">
+            <input type="hidden" name="user_${userIndex}_name" value="${fullName}">
+          </td>
+        `;
+        
+        // Add cells for each day in correct order: Sunday first, then Monday-Saturday
+        let dayOrder = [6, 0, 1, 2, 3, 4, 5]; // Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday
+        
+        dayOrder.forEach(function(day) {
+          let isWeekend = day === 6 || day === 5; // Sunday = 6, Saturday = 5
+          let weekendClass = isWeekend ? 'weekend-column' : '';
+          
+            row += `
+                <!-- Day ${day} -->
+                <td class="${weekendClass}">
+                  <input type="number" class="hour-input rt-input" 
+                        name="user_${userIndex}_day_${day}_rt" 
+                        data-user="${userIndex}" data-day="${day}" data-type="rt"
+                        step="0.25" min="0" max="24" placeholder="0">
+                  <input type="hidden" name="user_${userIndex}_day_${day}_work_date" value="${getDateForDay(day)}">
+                  <input type="hidden" name="user_${userIndex}_day_${day}_start_time" class="day-start-time" data-day="${day}">
+                </td>
+            <td class="${weekendClass}">
+              <input type="number" class="hour-input ot-input" 
+                    name="user_${userIndex}_day_${day}_ot" 
+                    data-user="${userIndex}" data-day="${day}" data-type="ot"
+                    step="0.25" min="0" max="24" placeholder="0">
+            </td>
+            <td class="${weekendClass}">
+              <input type="number" class="hour-input dt-input" 
+                    name="user_${userIndex}_day_${day}_dt" 
+                    data-user="${userIndex}" data-day="${day}" data-type="dt"
+                    step="0.25" min="0" max="24" placeholder="0">
+            </td>
+        `;
+        });
+        
+        // Add total cell for this employee
+        row += `<td class="total-column"><span class="employee-total" data-user="${userIndex}">0.0</span></td>`;
+        row += '</tr>';
+        return row;
+      }
+      
+      function setupInputHandlers() {
+        // Hour input change handlers
+        $('.hour-input').on('input', function() {
+          calculateTotals();
+        });
+      }
+      
+      function calculateTotals() {
+        // Calculate employee totals
+        window.usersData.forEach(function(user, userIndex) {
+          let employeeTotal = 0;
+          for (let day = 0; day < 7; day++) {
+            let rt = parseFloat($(`input[name="user_${userIndex}_day_${day}_rt"]`).val()) || 0;
+            let ot = parseFloat($(`input[name="user_${userIndex}_day_${day}_ot"]`).val()) || 0;
+            let dt = parseFloat($(`input[name="user_${userIndex}_day_${day}_dt"]`).val()) || 0;
+            employeeTotal += rt + ot + dt;
+          }
+          $(`.employee-total[data-user="${userIndex}"]`).text(employeeTotal.toFixed(1));
+        });
+        
+        // Calculate day totals
+        for (let day = 0; day < 7; day++) {
+          let dayRtTotal = 0;
+          let dayOtTotal = 0;
+          let dayDtTotal = 0;
+          
+          window.usersData.forEach(function(user, userIndex) {
+            dayRtTotal += parseFloat($(`input[name="user_${userIndex}_day_${day}_rt"]`).val()) || 0;
+            dayOtTotal += parseFloat($(`input[name="user_${userIndex}_day_${day}_ot"]`).val()) || 0;
+            dayDtTotal += parseFloat($(`input[name="user_${userIndex}_day_${day}_dt"]`).val()) || 0;
+          });
+          
+          $(`.day-total[data-day="${day}"][data-type="rt"]`).text(dayRtTotal.toFixed(1));
+          $(`.day-total[data-day="${day}"][data-type="ot"]`).text(dayOtTotal.toFixed(1));
+          $(`.day-total[data-day="${day}"][data-type="dt"]`).text(dayDtTotal.toFixed(1));
+        }
+        
+        // Calculate grand total
+        let grandTotal = 0;
+        $('.day-total').each(function() {
+          grandTotal += parseFloat($(this).text()) || 0;
+        });
+        $('#grand-total').text(grandTotal.toFixed(1));
+      }
+      
+      function getDateForDay(dayIndex) {
+        if (!weekDates.sunday) return '';
+        
+        // Map backend day indices to actual week days
+        // Backend: 0=Monday, 1=Tuesday, 2=Wednesday, 3=Thursday, 4=Friday, 5=Saturday, 6=Sunday
+        let targetDate;
+        switch(dayIndex) {
+          case 0: targetDate = new Date(weekDates.monday); break;
+          case 1: targetDate = new Date(weekDates.tuesday); break;
+          case 2: targetDate = new Date(weekDates.wednesday); break;
+          case 3: targetDate = new Date(weekDates.thursday); break;
+          case 4: targetDate = new Date(weekDates.friday); break;
+          case 5: targetDate = new Date(weekDates.saturday); break;
+          case 6: targetDate = new Date(weekDates.sunday); break;
+          default: targetDate = new Date(weekDates.monday); break;
+        }
+        
+        let year = targetDate.getFullYear();
+        let month = String(targetDate.getMonth() + 1).padStart(2, '0');
+        let day = String(targetDate.getDate()).padStart(2, '0');
+        
+        return `${year}-${month}-${day}`;
+      }
+      
+      function getWeekDates(year, week) {
+        // Use the same approach as getWeekDatesFromISO
+        return getWeekDatesFromISO(year, week);
+      }
+
+      // Sync start times from headers to hidden inputs
+      function syncStartTimes() {
+        $('.start-time-input').each(function() {
+          const dayIndex = parseInt(this.id.split('-')[2]);
+          const startTime = $(this).val();
+          
+          // Update all hidden start time inputs for this day
+          $(`.day-start-time[data-day="${dayIndex}"]`).val(startTime);
+        });
+      }
+
+      // Add event listener to start time inputs
+      $(document).on('change', '.start-time-input', function() {
+        syncStartTimes();
+      });
+            
+      function validateForm() {
+        if (!$('#work_order_select').val()) {
+          alert('Please select a work order');
+          return false;
+        }
+        
+        // Check if at least one hour entry exists
+        let hasEntries = false;
+        $('.hour-input').each(function() {
+          if (parseFloat($(this).val()) > 0) {
+            hasEntries = true;
+            return false;
+          }
+        });
+        
+        if (!hasEntries) {
+          alert('Please enter at least one hour entry');
+          return false;
+        }
+        
+        return true;
+      }
+    });
+  </script>
+</body>
+</html>
